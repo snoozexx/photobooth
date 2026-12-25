@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { scale, fade } from 'svelte/transition';
-	import { ArrowLeft, Camera, Download, Repeat2, RotateCw } from '@lucide/svelte';
+	import { Camera, Download, Repeat2, Sparkles, Video, VideoOff } from '@lucide/svelte';
 	import Swal from 'sweetalert2';
+	import Navbar from './Navbar.svelte';
 	import Dropdown from './Dropdown.svelte';
 	import { backgroundOptions, downloadThemes } from '../themes.ts';
 	import { applyFilterToPhoto, FILTER_LIST, getFilterStyle } from '../filters.ts';
@@ -27,6 +28,8 @@
 	let nextPhotoTimer: ReturnType<typeof setTimeout> | null = null;
 
 	const hasPhotos = $derived(photos.some((photo) => photo !== null));
+	const isPortfolioBg = $derived(selectedBackground.id === 'portfolio-default');
+	const currentYear = new Date().getFullYear();
 
 	function clearTimers() {
 		if (countdownTimer) {
@@ -79,7 +82,7 @@
 				icon: 'error',
 				title: 'Kamera Tidak Tersedia',
 				text: errorMessage,
-				confirmButtonColor: '#4f46e5'
+				confirmButtonColor: '#3b82f6'
 			});
 		}
 	}
@@ -173,7 +176,7 @@
 				icon: 'info',
 				title: 'Reset Required',
 				text: 'Klik tombol reset untuk mengambil foto baru.',
-				confirmButtonColor: '#4f46e5'
+				confirmButtonColor: '#3b82f6'
 			});
 			return;
 		}
@@ -205,216 +208,296 @@
 </script>
 
 <div
-	class="min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-300"
-	style="background: linear-gradient(to bottom right, {selectedBackground.gradient[0]}, {selectedBackground.gradient[1]});"
+	class="relative min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300 overflow-x-clip"
+	style={isPortfolioBg
+		? ''
+		: `background: linear-gradient(to bottom right, ${selectedBackground.gradient[0]}, ${selectedBackground.gradient[1]});`}
 >
-	<div class="w-full max-w-4xl mb-3">
-		<a
-			href="https://snoozex.my.id"
-			class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-700 bg-white/75 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-sm transition-colors"
-		>
-			<ArrowLeft class="w-4 h-4" />
-			Kembali ke Portofolio
-		</a>
-	</div>
+	{#if isPortfolioBg}
+		<!-- Lightweight static radial ambient glow matching my-portofolio -->
+		<div
+			aria-hidden="true"
+			class="pointer-events-none fixed inset-0 -z-10"
+			style="background:
+				radial-gradient(600px circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 60%),
+				radial-gradient(500px circle at 85% 25%, rgba(56, 189, 248, 0.10), transparent 60%),
+				radial-gradient(550px circle at 50% 90%, rgba(37, 99, 235, 0.10), transparent 65%);"
+		></div>
+	{/if}
 
-	<div
-		in:scale={{ start: 0.96, duration: 350 }}
-		class="w-full max-w-4xl bg-white/90 border border-white/60 backdrop-blur-lg shadow-2xl rounded-2xl overflow-hidden"
-	>
-		<!-- Header -->
-		<div class="bg-gradient-to-r from-indigo-600 to-purple-700 text-white py-4 px-6">
-			<div class="flex justify-between items-center gap-4">
-				<div class="flex items-center gap-2">
-					<Camera class="w-6 h-6 text-white" strokeWidth={2.5} />
-					<h1 class="text-2xl font-bold tracking-tight">PhotoBooth</h1>
+	<Navbar />
+
+	<main class="flex-1 w-full max-w-4xl mx-auto px-4 pt-28 pb-12 flex flex-col items-center">
+		<!-- Portfolio-style Hero Heading -->
+		<div class="text-center mb-8 space-y-3">
+			<div
+				class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium border border-border bg-card/80 text-muted-foreground shadow-sm"
+			>
+				<Sparkles class="w-3.5 h-3.5 text-primary" />
+				<span>Capture Moments</span>
+			</div>
+
+			<h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">
+				<span class="text-gradient">PhotoBooth</span>
+			</h1>
+
+			<p
+				class="text-sm sm:text-base max-w-md mx-auto {isPortfolioBg
+					? 'text-muted-foreground'
+					: 'text-slate-700'}"
+			>
+				Ambil 3 foto, pilih filter favorit, dan download kolase PNG HD.
+			</p>
+		</div>
+
+		<!-- Clean Non-Glass Main Card -->
+		<div
+			in:scale={{ start: 0.97, duration: 350 }}
+			class="w-full rounded-2xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden"
+		>
+			<!-- Card Top Bar -->
+			<div class="px-6 py-4 border-b border-border flex flex-wrap justify-between items-center gap-4">
+				<div class="flex items-center gap-2.5">
+					<div
+						class="w-9 h-9 rounded-full bg-primary/15 text-primary flex items-center justify-center"
+					>
+						<Camera class="w-4 h-4" strokeWidth={2.25} />
+					</div>
+					<div>
+						<h2 class="text-base font-semibold leading-tight text-foreground">Studio Kamera</h2>
+						<p class="text-xs text-muted-foreground">
+							{cameraStream ? 'Kamera aktif & siap memotret' : 'Aktifkan kamera untuk memulai'}
+						</p>
+					</div>
 				</div>
 
 				{#if cameraStream}
 					<button
 						type="button"
 						onclick={stopCamera}
-						class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 active:scale-95 transition cursor-pointer"
 					>
-						<RotateCw class="w-4 h-4" />
+						<VideoOff class="w-4 h-4" />
 						Matikan Kamera
 					</button>
 				{:else}
 					<button
 						type="button"
 						onclick={startCamera}
-						class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+						class="liquid-glass-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-white active:scale-95 cursor-pointer"
 					>
-						<RotateCw class="w-4 h-4" />
+						<Video class="w-4 h-4" />
 						Aktifkan Kamera
 					</button>
 				{/if}
 			</div>
-		</div>
 
-		{#if cameraError}
-			<div
-				class="bg-red-50 border border-red-300 text-red-700 px-4 py-3 rounded-lg mx-6 mt-4 text-sm"
-				role="alert"
-			>
-				{cameraError}
-			</div>
-		{/if}
+			{#if cameraError}
+				<div
+					class="bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 px-4 py-3 rounded-xl mx-6 mt-5 text-sm"
+					role="alert"
+				>
+					{cameraError}
+				</div>
+			{/if}
 
-		<!-- Main Content -->
-		<div class="p-6 grid md:grid-cols-2 gap-6">
-			<!-- Camera Column -->
-			<div class="space-y-4">
-				<div class="relative rounded-xl overflow-hidden shadow-md bg-black aspect-video">
-					<!-- svelte-ignore a11y_media_has_caption -->
-					<video
-						bind:this={videoEl}
-						autoplay
-						muted
-						playsinline
-						class="w-full h-full object-cover"
-						style="filter: {getFilterStyle(selectedFilter)}; transform: scaleX(-1);"
-					></video>
+			<!-- Main Content Grid -->
+			<div class="p-6 grid md:grid-cols-2 gap-6">
+				<!-- Camera Column -->
+				<div class="space-y-4">
+					<div
+						class="relative rounded-xl overflow-hidden border border-border bg-black aspect-video shadow-sm"
+					>
+						<!-- svelte-ignore a11y_media_has_caption -->
+						<video
+							bind:this={videoEl}
+							autoplay
+							muted
+							playsinline
+							class="w-full h-full object-cover"
+							style="filter: {getFilterStyle(selectedFilter)}; transform: scaleX(-1);"
+						></video>
 
-					{#if !cameraStream}
-						<div class="absolute inset-0 flex flex-col items-center justify-center text-white/70 gap-2 text-sm">
-							<Camera class="w-10 h-10 opacity-60" />
-							<span>Klik &ldquo;Aktifkan Kamera&rdquo; untuk memulai</span>
-						</div>
-					{/if}
-
-					{#if isCapturing && countdown !== null && countdown > 0}
-						{#key countdown}
+						{#if !cameraStream}
 							<div
-								in:scale={{ start: 0.4, duration: 220 }}
-								out:fade={{ duration: 150 }}
-								class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-xl"
+								class="absolute inset-0 flex flex-col items-center justify-center text-white/70 gap-2 text-sm px-4 text-center"
 							>
-								<span class="text-white text-8xl font-bold drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]">
-									{countdown}
-								</span>
+								<Camera class="w-10 h-10 opacity-60" />
+								<span>Klik &ldquo;Aktifkan Kamera&rdquo; untuk memulai</span>
 							</div>
-						{/key}
-					{/if}
-				</div>
-
-				<!-- Capture / Reset Controls -->
-				<div class="flex gap-2">
-					<button
-						type="button"
-						onclick={startCapture}
-						disabled={isCapturing || !cameraStream || hasPhotos}
-						class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg shadow-sm transition text-sm font-medium {isCapturing ||
-						!cameraStream ||
-						hasPhotos
-							? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-							: 'bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white cursor-pointer'}"
-					>
-						<Camera class="w-4 h-4" />
-						{#if isCapturing}
-							Foto {currentPhotoIndex + 1} ({countdown}s)
-						{:else if hasPhotos}
-							Reset untuk foto baru
-						{:else}
-							Mulai Foto
 						{/if}
-					</button>
 
-					<button
-						type="button"
-						onclick={resetPhotos}
-						class="px-4 py-2.5 rounded-lg transition text-sm font-medium flex items-center justify-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white cursor-pointer"
-					>
-						<Repeat2 class="w-4 h-4" />
-						Reset
-					</button>
-				</div>
+						{#if isCapturing && countdown !== null && countdown > 0}
+							{#key countdown}
+								<div
+									in:scale={{ start: 0.4, duration: 220 }}
+									out:fade={{ duration: 150 }}
+									class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-xl"
+								>
+									<span
+										class="text-white text-8xl font-bold drop-shadow-[0_0_20px_rgba(59,130,246,0.8)]"
+									>
+										{countdown}
+									</span>
+								</div>
+							{/key}
+						{/if}
+					</div>
 
-				<!-- Filter Chips -->
-				<div class="flex gap-2 justify-center flex-wrap">
-					{#each FILTER_LIST as filter (filter)}
+					<!-- Capture / Reset Controls -->
+					<div class="flex gap-2.5">
 						<button
 							type="button"
-							onclick={() => selectFilter(filter)}
-							class="px-3 py-1.5 rounded-full text-xs uppercase tracking-wide transition-all cursor-pointer {selectedFilter ===
-							filter
-								? 'ring-2 ring-indigo-400 bg-indigo-600 text-white font-semibold'
-								: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'}"
+							onclick={startCapture}
+							disabled={isCapturing || !cameraStream || hasPhotos}
+							class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium transition {isCapturing ||
+							!cameraStream ||
+							hasPhotos
+								? 'bg-muted text-muted-foreground border border-border cursor-not-allowed'
+								: 'liquid-glass-primary text-white active:scale-[0.98] cursor-pointer'}"
 						>
-							{filter}
-						</button>
-					{/each}
-				</div>
-
-				<!-- Background & Theme Dropdowns -->
-				<div class="space-y-3">
-					<Dropdown
-						options={backgroundOptions}
-						value={selectedBackground}
-						label="Background"
-						onchange={(opt) => (selectedBackground = opt)}
-					>
-						{#snippet renderOption(option)}
-							<span
-								class="w-5 h-5 rounded-full shrink-0 border border-black/10"
-								style="background: linear-gradient(to right, {option.gradient[0]}, {option.gradient[1]});"
-							></span>
-							<span class="text-sm text-slate-800">{option.name}</span>
-						{/snippet}
-					</Dropdown>
-
-					<Dropdown
-						options={downloadThemes}
-						value={selectedDownloadTheme}
-						label="Download Theme"
-						onchange={(opt) => (selectedDownloadTheme = opt)}
-					>
-						{#snippet renderOption(option)}
-							<span
-								class="w-5 h-5 rounded-full shrink-0 border border-black/10"
-								style="background: linear-gradient(to right, {option.backgroundGradient[0]}, {option.backgroundGradient[1]});"
-							></span>
-							<span class="text-sm text-slate-800">{option.name}</span>
-						{/snippet}
-					</Dropdown>
-				</div>
-			</div>
-
-			<!-- Preview Column -->
-			<div class="space-y-4">
-				<h2 class="text-lg font-semibold text-slate-800">Preview</h2>
-
-				<div class="grid grid-cols-3 gap-3">
-					{#each photos as photo, index (index)}
-						<div
-							class="border-2 rounded-xl overflow-hidden shadow-sm bg-slate-100 aspect-square transition-transform hover:scale-[1.03] {currentPhotoIndex ===
-								index && isCapturing
-								? 'border-indigo-500 ring-2 ring-indigo-300'
-								: 'border-slate-200'}"
-						>
-							{#if photo}
-								<img src={photo} alt="Foto {index + 1}" class="w-full h-full object-cover" />
+							<Camera class="w-4 h-4" />
+							{#if isCapturing}
+								Foto {currentPhotoIndex + 1} ({countdown}s)
+							{:else if hasPhotos}
+								Reset untuk foto baru
 							{:else}
-								<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm font-semibold">
-									{index + 1}
-								</div>
+								Mulai Foto
 							{/if}
-						</div>
-					{/each}
+						</button>
+
+						<button
+							type="button"
+							onclick={resetPhotos}
+							class="px-4 py-2.5 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 active:scale-[0.98] transition cursor-pointer"
+						>
+							<Repeat2 class="w-4 h-4" />
+							Reset
+						</button>
+					</div>
+
+					<!-- Filter Chips -->
+					<div class="flex gap-2 justify-center flex-wrap pt-1">
+						{#each FILTER_LIST as filter (filter)}
+							<button
+								type="button"
+								onclick={() => selectFilter(filter)}
+								class="px-3.5 py-1.5 rounded-full text-xs uppercase tracking-wide transition-all cursor-pointer active:scale-95 {selectedFilter ===
+								filter
+									? 'liquid-glass-primary text-white font-semibold'
+									: 'liquid-glass-button text-foreground hover:text-primary'}"
+							>
+								{filter}
+							</button>
+						{/each}
+					</div>
+
+					<!-- Background & Theme Dropdowns -->
+					<div class="space-y-3 pt-1">
+						<Dropdown
+							options={backgroundOptions}
+							value={selectedBackground}
+							label="Background"
+							onchange={(opt) => (selectedBackground = opt)}
+						>
+							{#snippet renderOption(option)}
+								<span
+									class="w-5 h-5 rounded-full shrink-0 border border-white/20"
+									style={option.id === 'portfolio-default'
+										? 'background: radial-gradient(circle at 30% 30%, #3b82f6, #0a0f1d);'
+										: `background: linear-gradient(to right, ${option.gradient[0]}, ${option.gradient[1]});`}
+								></span>
+								<span class="text-sm">{option.name}</span>
+							{/snippet}
+						</Dropdown>
+
+						<Dropdown
+							options={downloadThemes}
+							value={selectedDownloadTheme}
+							label="Download Theme"
+							onchange={(opt) => (selectedDownloadTheme = opt)}
+						>
+							{#snippet renderOption(option)}
+								<span
+									class="w-5 h-5 rounded-full shrink-0 border border-white/20"
+									style="background: linear-gradient(to right, {option.backgroundGradient[0]}, {option.backgroundGradient[1]});"
+								></span>
+								<span class="text-sm">{option.name}</span>
+							{/snippet}
+						</Dropdown>
+					</div>
 				</div>
 
-				<button
-					type="button"
-					onclick={handleDownload}
-					disabled={!hasPhotos}
-					class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl shadow-sm transition font-medium {hasPhotos
-						? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:opacity-95 active:scale-[0.99] cursor-pointer'
-						: 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
-				>
-					<Download class="w-4 h-4" />
-					Download Photos
-				</button>
+				<!-- Preview Column -->
+				<div class="flex flex-col space-y-4">
+					<div class="flex items-center justify-between">
+						<h3 class="text-base font-semibold text-foreground">Preview</h3>
+						<span class="text-xs text-muted-foreground">
+							{photos.filter(Boolean).length}/3 foto
+						</span>
+					</div>
+
+					<div class="grid grid-cols-3 gap-3">
+						{#each photos as photo, index (index)}
+							<div
+								class="border rounded-xl overflow-hidden bg-muted aspect-square transition-all hover:scale-[1.03] {currentPhotoIndex ===
+									index && isCapturing
+									? 'border-primary ring-2 ring-primary/40'
+									: 'border-border'}"
+							>
+								{#if photo}
+									<img src={photo} alt="Foto {index + 1}" class="w-full h-full object-cover" />
+								{:else}
+									<div
+										class="w-full h-full flex items-center justify-center text-muted-foreground text-sm font-semibold"
+									>
+										{index + 1}
+									</div>
+								{/if}
+							</div>
+						{/each}
+					</div>
+
+					<button
+						type="button"
+						onclick={handleDownload}
+						disabled={!hasPhotos}
+						class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full text-sm font-medium transition {hasPhotos
+							? 'liquid-glass-primary text-white active:scale-[0.99] cursor-pointer'
+							: 'bg-muted text-muted-foreground border border-border cursor-not-allowed'}"
+					>
+						<Download class="w-4 h-4" />
+						Download Photos (PNG)
+					</button>
+
+					<p class="text-xs text-muted-foreground leading-relaxed pt-1">
+						Tip: Foto diambil secara otomatis setiap 3 detik setelah menekan
+						<span class="font-medium text-foreground">Mulai Foto</span>. Ganti filter atau
+						tema download kapan saja sebelum mengunduh.
+					</p>
+				</div>
 			</div>
 		</div>
-	</div>
+	</main>
+
+	<!-- Minimal Footer matching my-portofolio -->
+	<footer
+		class="relative border-t border-border bg-background/60 mt-auto"
+	>
+		<div
+			aria-hidden="true"
+			class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+		></div>
+		<div
+			class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-muted-foreground"
+		>
+			<p>© {currentYear} Rodhi Firmansyah Akhmad - RoCa</p>
+			<a
+				href="https://snoozex.my.id"
+				class="hover:text-foreground transition-colors"
+			>
+				snoozex.my.id
+			</a>
+		</div>
+	</footer>
 </div>

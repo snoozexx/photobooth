@@ -37,48 +37,48 @@
 <svelte:window onclick={handleWindowClick} onkeydown={handleKeyDown} />
 
 <div bind:this={containerEl} class="relative w-full">
-	<span class="block text-sm font-medium text-slate-600 mb-1">{label}</span>
+	<span class="block text-sm font-medium text-muted-foreground mb-1.5">{label}</span>
 
 	<button
 		type="button"
 		onclick={() => (isOpen = !isOpen)}
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
-		class="w-full flex items-center justify-between px-3 py-2 border border-slate-200 rounded-lg cursor-pointer bg-white text-slate-900 shadow-sm hover:border-indigo-500 transition-colors"
+		class="liquid-glass-button w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl cursor-pointer text-foreground active:scale-[0.99]"
 	>
-		<div class="flex items-center gap-2">
+		<div class="relative z-10 flex items-center gap-2.5">
 			{#if renderOption}
 				{@render renderOption(value)}
 			{:else}
-				<span>{value.name}</span>
+				<span class="text-sm font-medium">{value.name}</span>
 			{/if}
 		</div>
 		<ChevronDown
-			class="w-4 h-4 text-slate-500 transition-transform duration-200 {isOpen ? 'rotate-180' : ''}"
+			class="relative z-10 w-4 h-4 text-muted-foreground transition-transform duration-200 {isOpen ? 'rotate-180' : ''}"
 		/>
 	</button>
 
 	{#if isOpen}
 		<div
 			role="listbox"
-			class="absolute left-0 right-0 mt-1.5 z-50 bg-white text-slate-900 border border-slate-200 rounded-lg shadow-xl max-h-60 overflow-auto"
+			class="liquid-glass-card absolute left-0 right-0 mt-2 z-50 text-foreground rounded-2xl max-h-60 overflow-auto p-1.5"
 		>
-			<div class="py-1">
+			<div class="relative z-10 space-y-0.5">
 				{#each options as option (option.id)}
 					<button
 						type="button"
 						role="option"
 						aria-selected={value.id === option.id}
 						onclick={() => selectOption(option)}
-						class="w-full text-left px-3 py-2 cursor-pointer transition-colors hover:bg-indigo-50 {value.id ===
+						class="w-full text-left px-3 py-2 rounded-xl cursor-pointer transition-colors hover:bg-foreground/10 flex items-center gap-2.5 {value.id ===
 						option.id
-							? 'bg-indigo-50/70 font-medium'
-							: ''}"
+							? 'bg-primary/15 text-primary font-medium'
+							: 'text-foreground'}"
 					>
 						{#if renderOption}
 							{@render renderOption(option)}
 						{:else}
-							<span>{option.name}</span>
+							<span class="text-sm">{option.name}</span>
 						{/if}
 					</button>
 				{/each}

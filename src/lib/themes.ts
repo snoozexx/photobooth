@@ -82,6 +82,11 @@ export const downloadThemes: DownloadTheme[] = [
 
 export const backgroundOptions: BackgroundType[] = [
 	{
+		id: 'portfolio-default',
+		name: 'Portfolio Default',
+		gradient: ['#0a0f1d', '#0f172a']
+	},
+	{
 		id: 'soft-blue',
 		name: 'Soft Blue',
 		gradient: ['#e6f2ff', '#ffffff']
