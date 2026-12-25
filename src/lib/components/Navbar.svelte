@@ -33,10 +33,14 @@
 		<!-- Left: Brand Logo -->
 		<a
 			href="/"
-			class="relative z-10 text-lg font-extrabold tracking-tight text-foreground hover:text-primary transition-colors shrink-0"
+			class="relative z-10 inline-flex items-center gap-2 shrink-0 hover:opacity-90 transition-opacity"
 			aria-label="PhotoBooth Home"
 		>
-			RF<span class="text-primary">.</span>
+			<img
+				src="/logo.webp"
+				alt="Snoozex Logo"
+				class="w-8 h-8 rounded-full object-cover border border-white/20"
+			/>
 		</a>
 
 		<!-- Center: Route Navigation -->

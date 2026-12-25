@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import Navbar from '../lib/components/Navbar.svelte';
 	import Footer from '../lib/components/Footer.svelte';
 	import type { LayoutProps } from './$types';
@@ -14,7 +13,8 @@
 		name="description"
 		content="Minimalist web photobooth with live camera filters, countdown, and custom PNG collage download."
 	/>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/webp" href="/logo.webp" />
+	<link rel="apple-touch-icon" href="/logo.webp" />
 </svelte:head>
 
 <div class="relative min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300 overflow-x-clip">
