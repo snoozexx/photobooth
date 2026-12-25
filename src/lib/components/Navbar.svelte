@@ -1,8 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowLeft, Moon, Sun } from '@lucide/svelte';
+	import { page } from '$app/state';
+	import { ArrowUpRight, Camera, Moon, Sun } from '@lucide/svelte';
 
 	let isDark = $state(true);
+
+	const pathname = $derived(page.url.pathname);
+	const isHome = $derived(pathname === '/');
+	const isBooth = $derived(pathname === '/booth' || pathname === '/booth/');
 
 	onMount(() => {
 		isDark = document.documentElement.classList.contains('dark');
@@ -20,47 +25,72 @@
 	}
 </script>
 
-<header
-	class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl"
->
+<header class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-5xl">
 	<nav
 		aria-label="Navigasi utama"
-		class="liquid-glass-pill flex items-center justify-between px-4 sm:px-6 py-2.5"
+		class="liquid-glass-pill flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2"
 	>
 		<!-- Left: Brand Logo -->
 		<a
-			href="https://snoozex.my.id"
-			class="relative z-10 text-lg font-extrabold tracking-tight text-foreground hover:text-primary transition-colors"
-			aria-label="Kembali ke portofolio Rodhi Firmansyah Akhmad"
+			href="/"
+			class="relative z-10 text-lg font-extrabold tracking-tight text-foreground hover:text-primary transition-colors shrink-0"
+			aria-label="PhotoBooth Home"
 		>
 			RF<span class="text-primary">.</span>
 		</a>
 
-		<!-- Center: Active label & Portfolio link -->
-		<div class="relative z-10 flex items-center gap-3 sm:gap-5 text-sm font-medium">
-			<span class="text-primary font-semibold">PhotoBooth</span>
-			<span class="text-border select-none" aria-hidden="true">•</span>
+		<!-- Center: Route Navigation -->
+		<div class="relative z-10 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium">
+			<a
+				href="/"
+				aria-current={isHome ? 'page' : undefined}
+				class="px-2.5 sm:px-3 py-1.5 rounded-full transition-colors {isHome
+					? 'bg-foreground/10 text-foreground font-semibold'
+					: 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'}"
+			>
+				Home
+			</a>
+			<a
+				href="/#features"
+				class="hidden sm:inline-flex px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
+			>
+				Fitur
+			</a>
 			<a
 				href="https://snoozex.my.id"
-				class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+				class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
 			>
-				<ArrowLeft class="w-3.5 h-3.5" />
 				<span>Portfolio</span>
+				<ArrowUpRight class="w-3.5 h-3.5 opacity-70" />
 			</a>
 		</div>
 
-		<!-- Right: Theme Toggle -->
-		<button
-			type="button"
-			onclick={toggleTheme}
-			aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-			class="relative z-10 liquid-glass-button w-9 h-9 rounded-full flex items-center justify-center text-foreground cursor-pointer active:scale-95"
-		>
-			{#if isDark}
-				<Sun class="w-4 h-4" />
-			{:else}
-				<Moon class="w-4 h-4" />
-			{/if}
-		</button>
+		<!-- Right: Go to PhotoBooth CTA + Theme Toggle -->
+		<div class="relative z-10 flex items-center gap-2 shrink-0">
+			<a
+				href="/booth"
+				aria-current={isBooth ? 'page' : undefined}
+				class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition active:scale-95 {isBooth
+					? 'liquid-glass-primary text-white ring-2 ring-primary/40'
+					: 'liquid-glass-primary text-white'}"
+			>
+				<Camera class="w-3.5 h-3.5" />
+				<span class="hidden sm:inline">Go to PhotoBooth</span>
+				<span class="sm:hidden">Booth</span>
+			</a>
+
+			<button
+				type="button"
+				onclick={toggleTheme}
+				aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+				class="liquid-glass-button w-9 h-9 rounded-full flex items-center justify-center text-foreground cursor-pointer active:scale-95"
+			>
+				{#if isDark}
+					<Sun class="w-4 h-4" />
+				{:else}
+					<Moon class="w-4 h-4" />
+				{/if}
+			</button>
+		</div>
 	</nav>
 </header>

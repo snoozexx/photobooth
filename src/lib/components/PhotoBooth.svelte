@@ -3,7 +3,6 @@
 	import { scale, fade } from 'svelte/transition';
 	import { Camera, Download, Repeat2, Sparkles, Video, VideoOff } from '@lucide/svelte';
 	import Swal from 'sweetalert2';
-	import Navbar from './Navbar.svelte';
 	import Dropdown from './Dropdown.svelte';
 	import { backgroundOptions, downloadThemes } from '../themes.ts';
 	import { applyFilterToPhoto, FILTER_LIST, getFilterStyle } from '../filters.ts';
@@ -29,7 +28,6 @@
 
 	const hasPhotos = $derived(photos.some((photo) => photo !== null));
 	const isPortfolioBg = $derived(selectedBackground.id === 'portfolio-default');
-	const currentYear = new Date().getFullYear();
 
 	function clearTimers() {
 		if (countdownTimer) {
@@ -207,27 +205,16 @@
 	});
 </script>
 
-<div
-	class="relative min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300 overflow-x-clip"
-	style={isPortfolioBg
-		? ''
-		: `background: linear-gradient(to bottom right, ${selectedBackground.gradient[0]}, ${selectedBackground.gradient[1]});`}
->
-	{#if isPortfolioBg}
-		<!-- Lightweight static radial ambient glow matching my-portofolio -->
+<div class="relative flex-1 flex flex-col">
+	{#if !isPortfolioBg}
 		<div
 			aria-hidden="true"
-			class="pointer-events-none fixed inset-0 -z-10"
-			style="background:
-				radial-gradient(600px circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 60%),
-				radial-gradient(500px circle at 85% 25%, rgba(56, 189, 248, 0.10), transparent 60%),
-				radial-gradient(550px circle at 50% 90%, rgba(37, 99, 235, 0.10), transparent 65%);"
+			class="pointer-events-none fixed inset-0 -z-10 transition-opacity duration-300"
+			style="background: linear-gradient(to bottom right, {selectedBackground.gradient[0]}, {selectedBackground.gradient[1]});"
 		></div>
 	{/if}
 
-	<Navbar />
-
-	<main class="flex-1 w-full max-w-4xl mx-auto px-4 pt-28 pb-12 flex flex-col items-center">
+	<div class="flex-1 w-full max-w-4xl mx-auto px-4 pt-28 pb-16 flex flex-col items-center">
 		<!-- Portfolio-style Hero Heading -->
 		<div class="text-center mb-8 space-y-3">
 			<div
@@ -478,26 +465,5 @@
 				</div>
 			</div>
 		</div>
-	</main>
-
-	<!-- Minimal Footer matching my-portofolio -->
-	<footer
-		class="relative border-t border-border bg-background/60 mt-auto"
-	>
-		<div
-			aria-hidden="true"
-			class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
-		></div>
-		<div
-			class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-muted-foreground"
-		>
-			<p>© {currentYear} Rodhi Firmansyah Akhmad - RoCa</p>
-			<a
-				href="https://snoozex.my.id"
-				class="hover:text-foreground transition-colors"
-			>
-				snoozex.my.id
-			</a>
-		</div>
-	</footer>
+	</div>
 </div>
